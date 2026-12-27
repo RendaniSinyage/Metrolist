@@ -526,6 +526,7 @@ kotlin {
         getByName("desktopTest") {
             dependsOn(jvmSharedTest)
             dependencies {
+                implementation("org.jetbrains.compose.ui:ui-test:${libs.versions.compose.get()}")
                 implementation(libs.coil.network.okhttp)
                 implementation(libs.junit4)
                 implementation(libs.ktor.client.cio)
