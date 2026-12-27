@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalTestApi::class)
+@file:OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 
 package com.metrolist.shared.ui.player
 
@@ -46,15 +46,20 @@ import io.ktor.client.engine.mock.MockEngine
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import java.awt.Color
 import java.awt.GradientPaint
 import java.awt.image.BufferedImage
 import java.io.File
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Proxy
+import java.util.concurrent.Executors
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,6 +67,8 @@ import kotlin.test.assertEquals
 /** Test branch only: runs the real PlayerScreen on a made-up session and saves pictures. */
 class PlayerDownloadButtonRender {
     private val outDir = File("build/button-pictures").apply { mkdirs() }
+
+    private val mainThread = Executors.newSingleThreadExecutor { Thread(it, "test-main").apply { isDaemon = true } }.asCoroutineDispatcher()
 
     private fun song(
         id: String,
@@ -139,6 +146,7 @@ class PlayerDownloadButtonRender {
         type: PlayerType = PlayerType.MODERN,
         steps: DesktopComposeUiTest.(Player) -> Unit,
     ) {
+        Dispatchers.setMain(mainThread)
         Settings.replaceSharedForTest(Settings(MapSettings()))
         Settings.shared.playerType = type
         val player = Player(first, song("two", "Second Song"))
@@ -220,6 +228,7 @@ class PlayerDownloadButtonRender {
         } finally {
             scope.cancel()
             Settings.replaceSharedForTest(null)
+            Dispatchers.resetMain()
         }
     }
 
