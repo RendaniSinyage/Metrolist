@@ -1,0 +1,25 @@
+# Test branch only, never part of the pull request.
+name: Button desktop checks
+on:
+  push:
+    branches: [test/player-download-button]
+    paths: [.github/workflows/button-desktop.yml]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { ref: feat/player-download-button, submodules: recursive, persist-credentials: false }
+      - uses: ./.github/actions/desktop-ffmpeg
+        with: { platform: linux-x86_64 }
+      - uses: ./.github/actions/prepare-ci-gradle
+        with: { cache-scope: button-desktop, persist-configuration-cache: 'false' }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libasound2t64 libdrm2 libegl1 libfontconfig1 libfreetype6 libgl1 libpulse0 libva-drm2 libva2 libx11-6 libxcb-shm0
+      - env:
+          JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
+          GRADLE_OPTS: >-
+            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+        run: ./gradlew :shared:desktopTest :desktopApp:jvmTest :desktopApp:ktlintCheck :shared:ktlintCheck :desktopApp:compileKotlinJvm --no-daemon --continue --no-scan

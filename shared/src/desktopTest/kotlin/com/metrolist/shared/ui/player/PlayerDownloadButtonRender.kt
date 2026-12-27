@@ -12,6 +12,7 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -257,7 +258,11 @@ class PlayerDownloadButtonRender {
             settle()
             assertEquals(listOf("one"), player.asked.map { it.id }, "one tap asks for this song")
             player.next()
-            settle()
+            for (attempt in 0 until 10) {
+                settle()
+                if (onAllNodesWithText("Second Song").fetchSemanticsNodes().isNotEmpty()) break
+            }
+            assertEquals(true, onAllNodesWithText("Second Song").fetchSemanticsNodes().isNotEmpty(), "second song on screen")
             picture("modern-3-next-song")
             assertEquals(0, buttons(), "gone with the next song")
             assertEquals(1, player.asked.size)
