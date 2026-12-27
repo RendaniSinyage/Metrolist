@@ -72,6 +72,7 @@ class PlayerDownloadButtonRender {
         title = title,
         artists = listOf(ArtistTiny(id = null, name = "Test Artist")),
         thumbnail = cover(id),
+        album = null,
         duration = 180L,
         isLocal = isLocal,
     )
