@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.link_copied_to_clipboard
@@ -815,6 +816,7 @@ fun PlayerLikeShareButtons(
     onMoreClick: (() -> Unit)? = null,
     isMoreActive: Boolean = false,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
+    onDownloadClick: (() -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
 
@@ -830,6 +832,7 @@ fun PlayerLikeShareButtons(
     val linkCopiedDesc = stringResource(Res.string.link_copied_to_clipboard)
     val shareDesc = stringResource(Res.string.share)
     val likeDesc = stringResource(Res.string.action_like)
+    val downloadDesc = stringResource(Res.string.action_download)
     val moreDesc = stringResource(Res.string.more_options)
 
     val triggerCopied = {
@@ -880,9 +883,47 @@ fun PlayerLikeShareButtons(
                     .playerControlBlend(),
         ) {
             if (!isTv) {
+                if (onDownloadClick != null) {
+                    customItem(
+                        buttonGroupContent = {
+                            PlayerGroupToggleButton(
+                                checked = false,
+                                onCheckedChange = { onDownloadClick() },
+                                leading = true,
+                                trailing = false,
+                                height = groupHeight,
+                                modifier =
+                                    Modifier
+                                        .width(buttonWidth)
+                                        .semantics { contentDescription = downloadDesc },
+                            ) {
+                                Icon(
+                                    MetrolistIcons.Outlined.Download,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(iconSize),
+                                )
+                            }
+                        },
+                        menuContent = { menuState ->
+                            DropdownMenuItem(
+                                leadingIcon = { Icon(MetrolistIcons.Outlined.Download, contentDescription = null) },
+                                text = { Text(downloadDesc) },
+                                onClick = {
+                                    onDownloadClick()
+                                    menuState.dismiss()
+                                },
+                            )
+                        },
+                    )
+                }
                 customItem(
                     buttonGroupContent = {
-                        val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
+                        val shareShape =
+                            if (onDownloadClick == null) {
+                                ButtonGroupDefaults.connectedLeadingButtonShape
+                            } else {
+                                playerGroupButtonShapes(leading = false, trailing = false).shape
+                            }
                         Surface(
                             shape = shareShape,
                             color = playerInactiveControlContainerColor(),

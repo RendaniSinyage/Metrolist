@@ -596,6 +596,7 @@ internal fun TabletPlayerContent(
                                 onLikeClick = onToggleLike,
                                 onShareClick = onShareSong,
                                 onAltShareClick = onAltShareSong,
+                                onDownloadClick = playingSongDownloadAction(viewModel, currentSong),
                                 groupHeight = if (compactWidth) 40.dp else 48.dp,
                                 buttonWidth = if (compactWidth) 48.dp else 56.dp,
                                 iconSize = if (compactWidth) 20.dp else 24.dp,
@@ -1735,6 +1736,7 @@ internal fun LandscapePlayerContent(
                                         buttonColor = playerInactiveControlContainerColor(),
                                         onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                         showExpandButton = false,
+                                        onDownloadClick = playingSongDownloadAction(viewModel, currentSong),
                                     )
                                 } else {
                                     PlayerActionRow(
@@ -1764,6 +1766,7 @@ internal fun LandscapePlayerContent(
                                                     copySongLink(onCopied)
                                                 }
                                             },
+                                        onDownloadClick = playingSongDownloadAction(viewModel, currentSong),
                                         showExpandButton = canExpandLyrics && overlayControls,
                                         groupHeight = if (compactHeight) 36.dp else 40.dp,
                                     )
@@ -1968,6 +1971,7 @@ internal fun LandscapePlayerContent(
                                         copySongLink(onCopied)
                                     }
                                 },
+                            onDownloadClick = playingSongDownloadAction(viewModel, currentSong),
                             groupHeight = 40.dp,
                             buttonWidth = 48.dp,
                             iconSize = 20.dp,
@@ -2029,6 +2033,7 @@ internal fun PlayerActionRow(
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
+    onDownloadClick: (() -> Unit)? = null,
     showExpandButton: Boolean = true,
     groupHeight: Dp = 40.dp,
 ) {
@@ -2139,6 +2144,7 @@ internal fun PlayerActionRow(
             onLikeClick = onLikeClick,
             onShareClick = onShareClick,
             onAltShareClick = onAltShareClick,
+            onDownloadClick = onDownloadClick,
             groupHeight = groupHeight,
             buttonWidth = buttonWidth,
             iconSize = 20.dp,

@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
@@ -248,6 +249,7 @@ fun VintageClassicActionButtons(
     onButtonColor: Color,
     modifier: Modifier = Modifier,
     showExpandButton: Boolean = true,
+    onDownloadClick: (() -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
     val adaptive = usesAdaptiveMonochromePlayerControls()
@@ -258,6 +260,16 @@ fun VintageClassicActionButtons(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
     ) {
+        if (onDownloadClick != null && !isLyricsVisible && !isTv) {
+            VintageCircleButton(
+                icon = MetrolistIcons.Outlined.Download,
+                description = stringResource(Res.string.action_download),
+                onClick = onDownloadClick,
+                buttonColor = actionButtonColor,
+                onButtonColor = actionContentColor,
+            )
+        }
+
         AnimatedContent(targetState = isLyricsVisible, label = "VintageFirstAction") { showLyrics ->
             if (showLyrics) {
                 if (showExpandButton) {

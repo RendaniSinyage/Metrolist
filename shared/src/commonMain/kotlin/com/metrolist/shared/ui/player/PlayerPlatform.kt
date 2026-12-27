@@ -3,6 +3,7 @@ package com.metrolist.shared.ui.player
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -11,6 +12,8 @@ import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.components.PlayerMenuAction
+import com.metrolist.shared.ui.haptics.HapticEvent
+import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -165,6 +168,26 @@ interface PlayerPlatform {
 }
 
 val LocalPlayerPlatform = staticCompositionLocalOf<PlayerPlatform> { error("No PlayerPlatform provided") }
+
+// Playback starts caching the rest of a song here, and SABR songs reach the cache only after they end, so do not wait for it.
+private const val DOWNLOAD_BUTTON_PROGRESS = 1f / 3f
+
+/** Downloads the playing [song]. Null, so the player shows no button, before a third has played or when it cannot be downloaded. */
+@Composable
+internal fun playingSongDownloadAction(
+    viewModel: PlayerViewModel,
+    song: PlayerViewModel.SongUiModel?,
+): (() -> Unit)? {
+    val platform = LocalPlayerPlatform.current
+    val hapticManager = rememberMetrolistHaptics()
+    val downloadSongs = platform.rememberSongDownloader()
+    val hasPlayedEnough by viewModel.progress.collectWhilePlayerActive { it >= DOWNLOAD_BUTTON_PROGRESS }
+    if (song == null || !hasPlayedEnough || song.isLocal || song.isLive || song.id in platform.downloadedSongIds()) return null
+    return {
+        hapticManager.perform(HapticEvent.PRESS)
+        downloadSongs(listOf(song.toSongItem()))
+    }
+}
 
 @Composable
 internal fun AnimatedCoverVideo(

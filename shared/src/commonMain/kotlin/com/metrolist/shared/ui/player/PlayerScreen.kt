@@ -3174,6 +3174,7 @@ fun PlayerScreen(
                                                 },
                                                 buttonColor = playerInactiveControlContainerColor(),
                                                 onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                onDownloadClick = playingSongDownloadAction(viewModel, currentSong),
                                             )
                                         } else {
                                             PlayerActionRow(
@@ -3204,6 +3205,7 @@ fun PlayerScreen(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     copyDisplayedSongLink(onCopied)
                                                 },
+                                                onDownloadClick = playingSongDownloadAction(viewModel, currentSong),
                                             )
                                         }
                                     }
